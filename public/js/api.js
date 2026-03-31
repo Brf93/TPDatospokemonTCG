@@ -1,0 +1,44 @@
+const API_BASE = 'http://localhost:3000/api';
+
+const ApiService = {
+  async getCards(params = {}) {
+    const queryParams = new URLSearchParams(params);
+    const response = await fetch(`${API_BASE}/cards?${queryParams}`);
+    if (!response.ok) throw new Error('Error loading cards');
+    return response.json();
+  },
+
+  async getCardTypes() {
+    const response = await fetch(`${API_BASE}/cards/types/list`);
+    if (!response.ok) throw new Error('Error loading types');
+    return response.json();
+  },
+
+  async getUsers() {
+    const response = await fetch(`${API_BASE}/users`);
+    if (!response.ok) throw new Error('Error loading users');
+    return response.json();
+  },
+
+  async getUser(userId) {
+    const response = await fetch(`${API_BASE}/users/${userId}`);
+    if (!response.ok) throw new Error('Error loading user');
+    return response.json();
+  },
+
+  async getUserOwnedCards(userId) {
+    const response = await fetch(`${API_BASE}/users/${userId}/owned`);
+    if (!response.ok) throw new Error('Error loading the user cards');
+    return response.json();
+  },
+
+  async getUserMissingCards(userId) {
+    const response = await fetch(`${API_BASE}/users/${userId}/missing`);
+    if (!response.ok) throw new Error('Error loading missing cards');
+    return response.json();
+  }
+};
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = ApiService;
+}

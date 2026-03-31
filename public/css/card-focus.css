@@ -1,0 +1,116 @@
+body.card-focus-active {
+  overflow: hidden;
+}
+
+.card-focus-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: auto;
+}
+
+.card-focus-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: auto;
+}
+
+.card-focus-overlay.is-open .card-focus-backdrop {
+  opacity: 1;
+}
+
+.card-focus-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(84vw, 560px);
+  transform: translate(-50%, -50%) scale(0.55);
+  opacity: 0;
+  transition: transform 750ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 200ms ease;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.card-focus-close {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(227, 53, 13, 0.95);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.card-focus-close:hover {
+  background: #ff4a22;
+}
+
+.card-focus-close:focus-visible {
+  outline: 3px solid rgba(255, 203, 5, 0.9);
+  outline-offset: 2px;
+}
+
+.card-focus-overlay.is-open .card-focus-stage {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1) rotateY(360deg);
+}
+
+.card-focus-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 16px;
+  transform-origin: center center;
+  box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.35), 0 28px 70px rgba(0, 0, 0, 0.65);
+  animation: card-focus-image-zoom-rotate 750ms ease-out, card-focus-image-glow 750ms ease-out;
+}
+
+@keyframes card-focus-image-zoom-rotate {
+  0% {
+    transform: perspective(1200px) rotateY(0deg) scale(0.55);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(180deg) scale(0.9);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(360deg) scale(1);
+  }
+}
+
+@keyframes card-focus-image-glow {
+  0% {
+    box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.1), 0 0 0 rgba(255, 203, 5, 0);
+    filter: brightness(0.95) saturate(1);
+  }
+  50% {
+    box-shadow: 0 0 22px 4px rgba(255, 203, 5, 0.8), 0 0 80px rgba(227, 53, 13, 0.4);
+    filter: brightness(1.25) saturate(1.2);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgba(255, 203, 5, 0.35), 0 28px 70px rgba(0, 0, 0, 0.65);
+    filter: brightness(1) saturate(1);
+  }
+}
+
+@keyframes card-focus-glow {
+  0% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

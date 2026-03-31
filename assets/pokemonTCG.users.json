@@ -1,0 +1,262 @@
+[{
+  "_id": {
+    "$oid": "69c84a4212dc513427dae6ab"
+  },
+  "nombre": "Facundo",
+  "cantidaDeCartas": 0,
+  "cartas": []
+},
+{
+  "_id": {
+    "$oid": "69c84a4212dc513427dae6ac"
+  },
+  "nombre": "Franco",
+  "cantidaDeCartas": 16,
+  "cartas": [
+    {
+      "id": "base1-62",
+      "name": "Sandshrew",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-52",
+      "name": "Machop",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-34",
+      "name": "Machoke",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-56",
+      "name": "Onix",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-7",
+      "name": "Hitmonchan",
+      "rarity": "Rare Holo",
+      "count": 1
+    },
+    {
+      "id": "base1-63",
+      "name": "Squirtle",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-42",
+      "name": "Wartortle",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-65",
+      "name": "Staryu",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-27",
+      "name": "Farfetch'd",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-92",
+      "name": "Energy Removal",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-93",
+      "name": "Gust of Wind",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-84",
+      "name": "PlusPower",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-88",
+      "name": "Professor Oak",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-79",
+      "name": "Super Energy Removal",
+      "rarity": "Rare",
+      "count": 1
+    },
+    {
+      "id": "base1-97",
+      "name": "Fighting Energy",
+      "count": 1
+    },
+    {
+      "id": "base1-102",
+      "name": "Water Energy",
+      "count": 1
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "69c84a4212dc513427dae6ad"
+  },
+  "nombre": "Joaquin",
+  "cantidaDeCartas": 5,
+  "cartas": [
+    {
+      "id": "base1-47",
+      "name": "Diglett",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-52",
+      "name": "Machop",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base1-34",
+      "name": "Machoke",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-8",
+      "name": "Machamp",
+      "rarity": "Rare Holo",
+      "count": 1
+    },
+    {
+      "id": "base1-60",
+      "name": "Ponyta",
+      "rarity": "Common",
+      "count": 1
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "69c84a4212dc513427dae6ae"
+  },
+  "nombre": "Nicolas",
+  "cantidaDeCartas": 10,
+  "cartas": [
+    {
+      "id": "base4-71",
+      "name": "Diglett",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-78",
+      "name": "Machop",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-49",
+      "name": "Machoke",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base1-8",
+      "name": "Machamp",
+      "rarity": "Rare Holo",
+      "count": 1
+    },
+    {
+      "id": "base4-61",
+      "name": "Seel",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-76",
+      "name": "Goldeen",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-60",
+      "name": "Seaking",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base4-95",
+      "name": "Staryu",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-80",
+      "name": "Meowth",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-72",
+      "name": "Doduo",
+      "rarity": "Common",
+      "count": 1
+    }
+  ]
+},
+{
+  "_id": {
+    "$oid": "69c84a4212dc513427dae6af"
+  },
+  "nombre": "Gonzalo",
+  "cantidaDeCartas": 6,
+  "cartas": [
+    {
+      "id": "base4-120",
+      "name": "Gust of Wind",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-113",
+      "name": "PlusPower",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base4-115",
+      "name": "Pokédex",
+      "rarity": "Uncommon",
+      "count": 1
+    },
+    {
+      "id": "base4-123",
+      "name": "Switch",
+      "rarity": "Common",
+      "count": 1
+    },
+    {
+      "id": "base4-127",
+      "name": "Grass Energy",
+      "count": 1
+    },
+    {
+      "id": "base4-128",
+      "name": "Lightning Energy",
+      "count": 1
+    }
+  ]
+}]
