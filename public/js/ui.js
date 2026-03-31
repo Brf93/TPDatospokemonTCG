@@ -3,6 +3,10 @@ const UIService = {
   cardFocusOverlay: null,
   selectedCard: null,
   renderMode: 'all',
+  confirmationAction: null,
+  confirmationCancelMessage: '',
+  confirmationWasConfirmed: false,
+  feedbackHideTimer: null,
 
   init() {
     this.elements = {
@@ -11,14 +15,20 @@ const UIService = {
       typeFilterMenu: document.getElementById('typeFilterMenu'),
       searchInput: document.getElementById('searchInput'),
       loadingIndicator: document.getElementById('loadingIndicator'),
-      errorMessage: document.getElementById('errorMessage'),
+      feedbackModal: document.getElementById('feedbackModal'),
+      feedbackModalMessage: document.getElementById('feedbackModalMessage'),
+      feedbackModalIcon: document.getElementById('feedbackModalIcon'),
       emptyState: document.getElementById('emptyState'),
-      userModal: new bootstrap.Modal(document.getElementById('userModal')),
+      userPopup: document.getElementById('userPopup'),
+      btnCloseUserPopup: document.getElementById('btnCloseUserPopup'),
       modalUserName: document.getElementById('modalUserName'),
       modalCardCount: document.getElementById('modalCardCount'),
       btnViewOwned: document.getElementById('btnViewOwned'),
       btnViewMissing: document.getElementById('btnViewMissing'),
       btnViewAllHeader: document.getElementById('btnViewAllHeader'),
+      btnAddUser: document.getElementById('btnAddUser'),
+      btnDeleteUsers: document.getElementById('btnDeleteUsers'),
+      btnSortUsers: document.getElementById('btnSortUsers'),
       addCardModal: new bootstrap.Modal(document.getElementById('addCardModal')),
       addCardTargetUser: document.getElementById('addCardTargetUser'),
       addCardImage: document.getElementById('addCardImage'),
@@ -37,12 +47,37 @@ const UIService = {
       removeCardQuantity: document.getElementById('removeCardQuantity'),
       btnRemoveCardDecrease: document.getElementById('btnRemoveCardDecrease'),
       btnRemoveCardIncrease: document.getElementById('btnRemoveCardIncrease'),
-      btnConfirmRemoveCard: document.getElementById('btnConfirmRemoveCard')
+      btnConfirmRemoveCard: document.getElementById('btnConfirmRemoveCard'),
+      createUserModal: new bootstrap.Modal(document.getElementById('createUserModal')),
+      createUserName: document.getElementById('createUserName'),
+      btnConfirmCreateUser: document.getElementById('btnConfirmCreateUser'),
+      deleteUserModal: new bootstrap.Modal(document.getElementById('deleteUserModal')),
+      deleteUserList: document.getElementById('deleteUserList'),
+      btnConfirmDeleteUsers: document.getElementById('btnConfirmDeleteUsers'),
+      confirmationModal: new bootstrap.Modal(document.getElementById('confirmationModal')),
+      confirmationModalTitle: document.getElementById('confirmationModalTitle'),
+      confirmationModalMessage: document.getElementById('confirmationModalMessage'),
+      confirmationModalConfirmButton: document.getElementById('confirmationModalConfirmButton')
     };
 
     this.cardFocusOverlay = null;
     this.selectedCard = null;
     this.renderMode = 'all';
+    this.confirmationAction = null;
+    this.confirmationCancelMessage = '';
+    this.confirmationWasConfirmed = false;
+    this.feedbackHideTimer = null;
+
+    this.elements.confirmationModalConfirmButton.addEventListener('click', async () => {
+      try {
+        this.confirmationWasConfirmed = true;
+        if (typeof this.confirmationAction === 'function') {
+          await this.confirmationAction();
+        }
+      } finally {
+        this.hideConfirmationModal();
+      }
+    });
   },
 
   setRenderMode(mode) {
@@ -59,7 +94,7 @@ const UIService = {
 
   showLoading() {
     this.elements.loadingIndicator.classList.remove('d-none');
-    this.elements.errorMessage.classList.add('d-none');
+    this.hideFeedback();
     this.elements.emptyState.classList.add('d-none');
     this.elements.cardsGrid.innerHTML = '';
   },
@@ -69,13 +104,54 @@ const UIService = {
   },
 
   showError(message) {
-    this.hideLoading();
-    this.elements.errorMessage.textContent = message;
-    this.elements.errorMessage.classList.remove('d-none');
+    this.showFeedback(message, 'danger');
+  },
+
+  showFeedback(message, type = 'success') {
+    if (this.feedbackHideTimer) {
+      clearTimeout(this.feedbackHideTimer);
+      this.feedbackHideTimer = null;
+    }
+
+    const iconByType = {
+      success: 'bi-check-circle-fill',
+      info: 'bi-info-circle-fill',
+      danger: 'bi-exclamation-triangle-fill'
+    };
+
+    const normalizedType = Object.prototype.hasOwnProperty.call(iconByType, type) ? type : 'info';
+    const iconClass = iconByType[normalizedType];
+
+    this.elements.feedbackModal.classList.remove('d-none', 'feedback-modal-success', 'feedback-modal-info', 'feedback-modal-danger');
+    this.elements.feedbackModal.classList.add('show', `feedback-modal-${normalizedType}`);
+    this.elements.feedbackModal.setAttribute('aria-hidden', 'false');
+    this.elements.feedbackModalMessage.textContent = message;
+    this.elements.feedbackModalIcon.innerHTML = `<i class="bi ${iconClass}"></i>`;
+
+    this.feedbackHideTimer = window.setTimeout(() => {
+      this.hideFeedback();
+    }, 1000);
+  },
+
+  hideFeedback() {
+    if (this.feedbackHideTimer) {
+      clearTimeout(this.feedbackHideTimer);
+      this.feedbackHideTimer = null;
+    }
+
+    if (this.elements.feedbackModal) {
+      this.elements.feedbackModal.classList.remove('show', 'feedback-modal-success', 'feedback-modal-info', 'feedback-modal-danger');
+      this.elements.feedbackModal.classList.add('d-none');
+      this.elements.feedbackModal.setAttribute('aria-hidden', 'true');
+    }
+
+    if (this.elements.feedbackModalMessage) {
+      this.elements.feedbackModalMessage.textContent = '';
+    }
   },
 
   hideError() {
-    this.elements.errorMessage.classList.add('d-none');
+    this.hideFeedback();
   },
 
   showEmpty(message = 'No cards found') {
@@ -118,6 +194,8 @@ const UIService = {
     const cardName = this.escapeAttribute(card.name || '');
     const cardRarity = this.escapeAttribute(rarity);
     const cardCount = card.count !== undefined ? this.escapeAttribute(card.count) : '';
+    const isNonPokemonCard = normalizedSupertype !== 'pokemon';
+    const isStandardPokemonCard = normalizedSupertype === 'pokemon' && types.length > 0;
     const cardImageClass = this.renderMode === 'missing'
       ? 'card-img-top missing-card-image'
       : 'card-img-top';
@@ -132,7 +210,7 @@ const UIService = {
 
     return `
       <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-        <div class="card pokemon-card h-100" role="button" tabindex="0"
+        <div class="card pokemon-card h-100${isNonPokemonCard ? ' non-pokemon-card' : ''}${isStandardPokemonCard ? ' centered-name-card' : ''}" role="button" tabindex="0"
           data-card-id="${cardId}"
           data-card-name="${cardName}"
           data-card-rarity="${cardRarity}"
@@ -276,12 +354,73 @@ const UIService = {
   showUserModal(userId, userName, cardCount) {
     this.elements.modalUserName.textContent = userName;
     this.elements.modalCardCount.textContent = cardCount;
-    this.elements.userModal.show();
+    this.elements.userPopup.classList.remove('d-none');
+    this.elements.userPopup.classList.add('show');
+    this.elements.userPopup.setAttribute('aria-hidden', 'false');
     return { userId };
   },
 
+  showCreateUserModal() {
+    this.elements.createUserName.value = '';
+    this.elements.createUserModal.show();
+    window.requestAnimationFrame(() => {
+      this.elements.createUserName.focus();
+    });
+  },
+
+  hideCreateUserModal() {
+    this.elements.createUserModal.hide();
+  },
+
+  getCreateUserName() {
+    return this.elements.createUserName.value.trim();
+  },
+
+  showDeleteUsersModal(users) {
+    this.elements.deleteUserList.innerHTML = users.map(user => `
+      <label class="list-group-item bg-dark text-light border-warning d-flex align-items-center gap-2">
+        <input class="form-check-input delete-user-checkbox m-0" type="checkbox" value="${this.escapeAttribute(user._id)}">
+        <span>${this.escapeAttribute(user.nombre)}</span>
+      </label>
+    `).join('');
+    this.elements.deleteUserModal.show();
+  },
+
+  hideDeleteUsersModal() {
+    this.elements.deleteUserModal.hide();
+  },
+
+  showConfirmationModal({ title, message, confirmText = 'Confirm', confirmClass = 'btn-warning', onConfirm, cancelMessage = '' }) {
+    this.elements.confirmationModalTitle.textContent = title || 'Confirm action';
+    this.elements.confirmationModalMessage.textContent = message || 'Are you sure?';
+    this.elements.confirmationModalConfirmButton.textContent = confirmText;
+    this.elements.confirmationModalConfirmButton.className = `btn ${confirmClass}`;
+    this.confirmationAction = onConfirm || null;
+    this.confirmationCancelMessage = cancelMessage || '';
+    this.confirmationWasConfirmed = false;
+    this.elements.confirmationModal.show();
+  },
+
+  hideConfirmationModal() {
+    this.elements.confirmationModal.hide();
+  },
+
+  getSelectedDeleteUserIds() {
+    return Array.from(document.querySelectorAll('.delete-user-checkbox:checked')).map(input => input.value);
+  },
+
+  setUserSortButton(mode) {
+    if (mode === 'cards') {
+      this.elements.btnSortUsers.innerHTML = '<i class="bi bi-sort-numeric-down"></i> Sort users: Cards';
+    } else {
+      this.elements.btnSortUsers.innerHTML = '<i class="bi bi-sort-alpha-down"></i> Sort users: Name';
+    }
+  },
+
   hideUserModal() {
-    this.elements.userModal.hide();
+    this.elements.userPopup.classList.remove('show');
+    this.elements.userPopup.classList.add('d-none');
+    this.elements.userPopup.setAttribute('aria-hidden', 'true');
   },
 
   setActiveUserButton(userId) {

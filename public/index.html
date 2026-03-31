@@ -54,14 +54,29 @@
     <div class="row">
       <aside class="col-md-3 col-lg-2 p-0 sidebar-panel">
         <div class="p-3">
-          <h5 class="text-warning mb-3">
-            <i class="bi bi-people-fill"></i> Users
-          </h5>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="text-warning mb-0">
+              <i class="bi bi-people-fill"></i> Users
+            </h5>
+            <div class="btn-group btn-group-sm" role="group" aria-label="User actions">
+              <button type="button" class="btn btn-outline-warning" id="btnAddUser" aria-label="Add user">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+              <button type="button" class="btn btn-outline-danger" id="btnDeleteUsers" aria-label="Delete users">
+                <i class="bi bi-dash-lg"></i>
+              </button>
+            </div>
+          </div>
           <div class="user-list" id="userList">
             <div class="text-center text-muted">
               <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
               <span class="ms-2">Loading users...</span>
             </div>
+          </div>
+          <div class="sidebar-footer mt-3 pt-3 border-top border-secondary">
+            <button type="button" class="btn btn-outline-warning w-100" id="btnSortUsers">
+              <i class="bi bi-sort-alpha-down"></i> Sort users: Name
+            </button>
           </div>
         </div>
       </aside>
@@ -71,7 +86,6 @@
           <div class="spinner-border text-warning" role="status"></div>
           <p class="text-warning mt-3">Loading cards...</p>
         </div>
-        <div id="errorMessage" class="alert alert-danger d-none" role="alert"></div>
         <div id="cardsGrid" class="row g-3"></div>
         <div id="emptyState" class="text-center py-5 d-none">
           <i class="bi bi-inbox fs-1 text-muted"></i>
@@ -81,25 +95,24 @@
     </div>
   </div>
 
-  <div class="modal fade" id="userModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content bg-dark border-warning">
-        <div class="modal-header border-warning">
-          <h5 class="modal-title text-warning">
-            <i class="bi bi-person-circle"></i> <span id="modalUserName"></span>
-          </h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-light">Number of cards: <span id="modalCardCount" class="text-warning fw-bold">0</span></p>
-          <div class="d-grid gap-2">
-            <button class="btn btn-outline-warning" id="btnViewOwned">
-              <i class="bi bi-collection"></i> View owned cards
-            </button>
-            <button class="btn btn-outline-danger" id="btnViewMissing">
-              <i class="bi bi-collection-fill"></i> View missing cards
-            </button>
-          </div>
+  <div id="userPopup" class="user-popup d-none" aria-hidden="true">
+    <div class="user-popup-backdrop"></div>
+    <div class="user-popup-panel" role="dialog" aria-modal="true" aria-labelledby="modalUserName">
+      <div class="user-popup-header border-warning">
+        <h5 class="user-popup-title text-warning mb-0">
+          <i class="bi bi-person-circle"></i> <span id="modalUserName"></span>
+        </h5>
+        <button type="button" class="btn-close btn-close-white" id="btnCloseUserPopup" aria-label="Close"></button>
+      </div>
+      <div class="user-popup-body">
+        <p class="text-light mb-3">Number of cards: <span id="modalCardCount" class="text-warning fw-bold">0</span></p>
+        <div class="d-grid gap-2">
+          <button class="btn btn-outline-warning" id="btnViewOwned">
+            <i class="bi bi-collection"></i> View owned cards
+          </button>
+          <button class="btn btn-outline-danger" id="btnViewMissing">
+            <i class="bi bi-collection-fill"></i> View missing cards
+          </button>
         </div>
       </div>
     </div>
@@ -122,13 +135,13 @@
             <div class="col-md-8">
               <h5 id="addCardName" class="text-warning mb-2"></h5>
               <p id="addCardRarity" class="text-light mb-2"></p>
-              <p class="text-muted mb-3">This card is missing from the selected user. Set the quantity and confirm to add it.</p>
+              <p class="mb-3">This card is missing from the selected user. Set the quantity and confirm to add it.</p>
               <label class="form-label text-warning">Quantity</label>
               <div class="input-group add-card-quantity-group">
+                <input type="number" id="addCardQuantity" class="form-control bg-dark text-light border-warning text-center" value="1" min="1" step="1">
                 <button type="button" class="btn btn-outline-warning" id="btnAddCardDecrease">
                   <i class="bi bi-dash-lg"></i>
                 </button>
-                <input type="number" id="addCardQuantity" class="form-control bg-dark text-light border-warning text-center" value="1" min="1" step="1">
                 <button type="button" class="btn btn-outline-warning" id="btnAddCardIncrease">
                   <i class="bi bi-plus-lg"></i>
                 </button>
@@ -163,14 +176,14 @@
             <div class="col-md-8">
               <h5 id="removeCardName" class="text-danger mb-2"></h5>
               <p id="removeCardRarity" class="text-light mb-2"></p>
-              <p class="text-muted mb-2">This user currently owns <span id="removeCardCount" class="text-danger fw-bold">0</span> copies.</p>
-              <p class="text-muted mb-3">Choose how many copies to remove. The quantity cannot exceed the copies owned.</p>
+              <p class=" mb-2">This user currently owns <span id="removeCardCount" class="text-danger fw-bold">0</span> copies.</p>
+              <p class=" mb-3">Choose how many copies to remove. The quantity cannot exceed the copies owned.</p>
               <label class="form-label text-danger">Quantity</label>
               <div class="input-group add-card-quantity-group">
+                <input type="number" id="removeCardQuantity" class="form-control bg-dark text-light border-danger text-center" value="1" min="1" step="1">
                 <button type="button" class="btn btn-outline-danger" id="btnRemoveCardDecrease">
                   <i class="bi bi-dash-lg"></i>
                 </button>
-                <input type="number" id="removeCardQuantity" class="form-control bg-dark text-light border-danger text-center" value="1" min="1" step="1">
                 <button type="button" class="btn btn-outline-danger" id="btnRemoveCardIncrease">
                   <i class="bi bi-plus-lg"></i>
                 </button>
@@ -184,6 +197,87 @@
             <i class="bi bi-person-dash-fill"></i> Remove from user
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-warning">
+        <div class="modal-header border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="bi bi-person-plus-fill"></i> Add user
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="createUserName" class="form-label text-warning">Name</label>
+          <input type="text" id="createUserName" class="form-control bg-dark text-light border-warning" placeholder="Enter user name">
+          <p class="text-muted mt-3 mb-0">The new user will start with 0 cards. Cards can be added later from the existing flow.</p>
+        </div>
+        <div class="modal-footer border-warning">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-warning" id="btnConfirmCreateUser">
+            <i class="bi bi-person-plus-fill"></i> Create user
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-danger">
+        <div class="modal-header border-danger">
+          <h5 class="modal-title text-danger">
+            <i class="bi bi-person-dash-fill"></i> Delete users
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted mb-3">Select one or more users to delete.</p>
+          <div class="list-group" id="deleteUserList"></div>
+        </div>
+        <div class="modal-footer border-danger">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" id="btnConfirmDeleteUsers">
+            <i class="bi bi-trash3-fill"></i> Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-warning">
+        <div class="modal-header border-warning">
+          <h5 class="modal-title text-warning" id="confirmationModalTitle">
+            Confirm action
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-light mb-0" id="confirmationModalMessage"></p>
+        </div>
+        <div class="modal-footer border-warning">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-warning" id="confirmationModalConfirmButton">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="feedbackModal" class="feedback-modal d-none" role="alertdialog" aria-modal="true" aria-live="assertive" aria-hidden="true">
+    <div class="feedback-modal-backdrop"></div>
+    <div class="feedback-modal-dialog">
+      <div class="feedback-modal-content">
+        <div class="feedback-modal-icon" id="feedbackModalIcon" aria-hidden="true">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="feedback-modal-message" id="feedbackModalMessage"></div>
       </div>
     </div>
   </div>

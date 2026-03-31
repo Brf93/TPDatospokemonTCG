@@ -8,6 +8,8 @@ const App = {
   },
   allCards: [],
   currentViewCards: [],
+  currentUsers: [],
+  currentUserSort: 'name',
   selectedMissingCard: null,
   selectedOwnedCard: null,
 
@@ -61,6 +63,22 @@ const App = {
       this.viewAllCards();
     });
 
+    UIService.elements.btnAddUser.addEventListener('click', () => {
+      UIService.showCreateUserModal();
+    });
+
+    UIService.elements.btnDeleteUsers.addEventListener('click', () => {
+      UIService.showDeleteUsersModal(this.currentUsers);
+    });
+
+    UIService.elements.btnSortUsers.addEventListener('click', () => {
+      this.toggleUserSort();
+    });
+
+    UIService.elements.btnCloseUserPopup.addEventListener('click', () => {
+      UIService.hideUserModal();
+    });
+
     UIService.elements.btnAddCardDecrease.addEventListener('click', () => {
       this.changeAddCardQuantity(-1);
     });
@@ -74,7 +92,14 @@ const App = {
     });
 
     UIService.elements.btnConfirmAddCard.addEventListener('click', () => {
-      this.addSelectedMissingCardToUser();
+      UIService.showConfirmationModal({
+        title: 'Confirm add card',
+        message: 'Do you want to add this card to the selected user?',
+        confirmText: 'Confirm',
+        confirmClass: 'btn-warning',
+        cancelMessage: 'Add card cancelled.',
+        onConfirm: () => this.addSelectedMissingCardToUser()
+      });
     });
 
     UIService.elements.btnRemoveCardDecrease.addEventListener('click', () => {
@@ -91,7 +116,43 @@ const App = {
     });
 
     UIService.elements.btnConfirmRemoveCard.addEventListener('click', () => {
-      this.removeSelectedOwnedCardFromUser();
+      UIService.showConfirmationModal({
+        title: 'Confirm remove card',
+        message: 'Do you want to remove this card from the selected user?',
+        confirmText: 'Confirm',
+        confirmClass: 'btn-danger',
+        cancelMessage: 'Remove card cancelled.',
+        onConfirm: () => this.removeSelectedOwnedCardFromUser()
+      });
+    });
+
+    UIService.elements.btnConfirmCreateUser.addEventListener('click', () => {
+      UIService.showConfirmationModal({
+        title: 'Confirm new user',
+        message: 'Do you want to create this user with 0 cards?',
+        confirmText: 'Confirm',
+        confirmClass: 'btn-warning',
+        cancelMessage: 'User creation cancelled.',
+        onConfirm: () => this.createNewUser()
+      });
+    });
+
+    UIService.elements.btnConfirmDeleteUsers.addEventListener('click', () => {
+      const selectedUserIds = UIService.getSelectedDeleteUserIds();
+      if (selectedUserIds.length === 0) {
+        UIService.showError('Select at least one user to delete.');
+        return;
+      }
+
+      const selectedCount = selectedUserIds.length;
+      UIService.showConfirmationModal({
+        title: 'Confirm delete users',
+        message: `Do you want to delete ${selectedCount} selected user${selectedCount === 1 ? '' : 's'}?`,
+        confirmText: 'Confirm',
+        confirmClass: 'btn-danger',
+        cancelMessage: 'Delete users cancelled.',
+        onConfirm: () => this.deleteSelectedUsers()
+      });
     });
 
     document.getElementById('addCardModal').addEventListener('hidden.bs.modal', () => {
@@ -100,6 +161,23 @@ const App = {
 
     document.getElementById('removeCardModal').addEventListener('hidden.bs.modal', () => {
       this.selectedOwnedCard = null;
+    });
+
+    document.getElementById('createUserModal').addEventListener('hidden.bs.modal', () => {
+      UIService.elements.createUserName.value = '';
+    });
+
+    document.getElementById('deleteUserModal').addEventListener('hidden.bs.modal', () => {
+      UIService.elements.deleteUserList.innerHTML = '';
+    });
+
+    document.getElementById('confirmationModal').addEventListener('hidden.bs.modal', () => {
+      if (!UIService.confirmationWasConfirmed && UIService.confirmationCancelMessage) {
+        UIService.showFeedback(UIService.confirmationCancelMessage, 'info');
+      }
+      UIService.confirmationAction = null;
+      UIService.confirmationCancelMessage = '';
+      UIService.confirmationWasConfirmed = false;
     });
 
     document.addEventListener('pointerdown', (e) => {
@@ -116,7 +194,17 @@ const App = {
         e.stopPropagation();
         UIService.closeCardFocus();
       }
+
+      if (e.key === 'Escape' && UIService.elements.userPopup && !UIService.elements.userPopup.classList.contains('d-none')) {
+        UIService.hideUserModal();
+      }
     }, true);
+
+    UIService.elements.userPopup.addEventListener('click', (e) => {
+      if (e.target.classList.contains('user-popup-backdrop')) {
+        UIService.hideUserModal();
+      }
+    });
   },
 
   async loadInitialData() {
@@ -133,7 +221,8 @@ const App = {
       UIService.setRenderMode('all');
       UIService.renderCards(cards);
       UIService.renderTypeFilters(types);
-      UIService.renderUsers(users);
+      this.currentUsers = users;
+      this.renderUsersList();
     } catch (error) {
       console.error('Error loading initial data:', error);
       UIService.showError('Error loading data. Check that the server is running.');
@@ -142,10 +231,16 @@ const App = {
 
   async refreshUsers() {
     const users = await ApiService.getUsers();
-    UIService.renderUsers(users);
+    this.currentUsers = users;
+    this.renderUsersList();
 
     if (this.currentUserId) {
-      UIService.setActiveUserButton(this.currentUserId);
+      const activeUserStillExists = users.some(user => user._id === this.currentUserId);
+      if (activeUserStillExists) {
+        UIService.setActiveUserButton(this.currentUserId);
+      } else {
+        await this.resetToCatalog();
+      }
     }
   },
 
@@ -235,9 +330,81 @@ const App = {
       this.selectedMissingCard = null;
       await this.refreshUsers();
       await this.viewUserMissingCards();
+      UIService.showFeedback('Card added successfully.', 'success');
     } catch (error) {
       console.error('Error adding card to user:', error);
       UIService.showError('Error adding the card to the user.');
+    }
+  },
+
+  async createNewUser() {
+    UIService.hideCreateUserModal();
+
+    const nombre = UIService.getCreateUserName();
+
+    if (!nombre) {
+      UIService.showError('User name is required.');
+      return;
+    }
+
+    try {
+      await ApiService.createUser({ nombre });
+      await this.refreshUsers();
+      UIService.showFeedback('User created successfully.', 'success');
+    } catch (error) {
+      console.error('Error creating user:', error);
+      UIService.showError(error.message || 'Error creating user.');
+    }
+  },
+
+  async deleteSelectedUsers() {
+    UIService.hideDeleteUsersModal();
+
+    const selectedUserIds = UIService.getSelectedDeleteUserIds();
+
+    if (selectedUserIds.length === 0) {
+      UIService.showError('Select at least one user to delete.');
+      return;
+    }
+
+    try {
+      await ApiService.deleteUsers(selectedUserIds);
+      await this.refreshUsers();
+
+      if (selectedUserIds.includes(this.currentUserId)) {
+        await this.resetToCatalog();
+      }
+
+      UIService.showFeedback(`Deleted ${selectedUserIds.length} user${selectedUserIds.length === 1 ? '' : 's'} successfully.`, 'success');
+    } catch (error) {
+      console.error('Error deleting users:', error);
+      UIService.showError(error.message || 'Error deleting users.');
+    }
+  },
+
+  toggleUserSort() {
+    this.currentUserSort = this.currentUserSort === 'name' ? 'cards' : 'name';
+    this.renderUsersList();
+  },
+
+  renderUsersList() {
+    const sortedUsers = [...this.currentUsers].sort((left, right) => {
+      if (this.currentUserSort === 'cards') {
+        const leftCount = left.cantidadDeCartas || 0;
+        const rightCount = right.cantidadDeCartas || 0;
+        if (leftCount !== rightCount) {
+          return rightCount - leftCount;
+        }
+      }
+
+      return String(left.nombre || '').localeCompare(String(right.nombre || ''), 'es', { sensitivity: 'base' });
+    });
+
+    UIService.renderUsers(sortedUsers);
+    UIService.setUserSortButton(this.currentUserSort);
+
+    if (this.currentUserId) {
+      UIService.setActiveUserButton(this.currentUserId);
     }
   },
 
@@ -264,6 +431,7 @@ const App = {
       this.selectedOwnedCard = null;
       await this.refreshUsers();
       await this.viewUserOwnedCards();
+      UIService.showFeedback('Card removed successfully.', 'success');
     } catch (error) {
       console.error('Error removing card from user:', error);
       UIService.showError('Error removing the card from the user.');

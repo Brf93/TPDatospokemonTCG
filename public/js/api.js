@@ -20,6 +20,40 @@ const ApiService = {
     return response.json();
   },
 
+  async createUser(userData) {
+    const response = await fetch(`${API_BASE}/users`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(userData)
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.message || 'Error creating user');
+    }
+
+    return response.json();
+  },
+
+  async deleteUsers(userIds) {
+    const response = await fetch(`${API_BASE}/users/delete-many`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ userIds })
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.message || 'Error deleting users');
+    }
+
+    return response.json();
+  },
+
   async getUser(userId) {
     const response = await fetch(`${API_BASE}/users/${userId}`);
     if (!response.ok) throw new Error('Error loading user');

@@ -17,6 +17,61 @@ router.get('/', async (req, res) => {
   }
 });
 
+router.post('/', async (req, res) => {
+  try {
+    const nombre = String(req.body?.nombre || '').trim();
+
+    if (!nombre) {
+      return res.status(400).json({ message: 'Name is required' });
+    }
+
+    const existingUser = await User.findOne({ nombre });
+    if (existingUser) {
+      return res.status(409).json({ message: 'User already exists' });
+    }
+
+    const user = await User.create({
+      nombre,
+      cartas: []
+    });
+
+    res.status(201).json({
+      message: 'User created successfully',
+      user: {
+        _id: user._id,
+        nombre: user.nombre,
+        cantidadDeCartas: user.cantidadDeCartas,
+        cartas: user.cartas
+      }
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: 'User already exists' });
+    }
+
+    res.status(500).json({ message: error.message });
+  }
+});
+
+router.post('/delete-many', async (req, res) => {
+  try {
+    const userIds = Array.isArray(req.body?.userIds) ? req.body.userIds.filter(Boolean) : [];
+
+    if (userIds.length === 0) {
+      return res.status(400).json({ message: 'No users selected' });
+    }
+
+    const result = await User.deleteMany({ _id: { $in: userIds } });
+
+    res.json({
+      message: 'Users deleted successfully',
+      deletedCount: result.deletedCount || 0
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
