@@ -9,6 +9,7 @@ const App = {
   allCards: [],
   currentViewCards: [],
   selectedMissingCard: null,
+  selectedOwnedCard: null,
 
   async init() {
     UIService.init();
@@ -76,8 +77,29 @@ const App = {
       this.addSelectedMissingCardToUser();
     });
 
+    UIService.elements.btnRemoveCardDecrease.addEventListener('click', () => {
+      this.changeRemoveCardQuantity(-1);
+    });
+
+    UIService.elements.btnRemoveCardIncrease.addEventListener('click', () => {
+      this.changeRemoveCardQuantity(1);
+    });
+
+    UIService.elements.removeCardQuantity.addEventListener('input', () => {
+      const maxQuantity = Number.parseInt(UIService.elements.removeCardQuantity.max || '1', 10);
+      UIService.setRemoveCardQuantity(UIService.elements.removeCardQuantity.value, maxQuantity);
+    });
+
+    UIService.elements.btnConfirmRemoveCard.addEventListener('click', () => {
+      this.removeSelectedOwnedCardFromUser();
+    });
+
     document.getElementById('addCardModal').addEventListener('hidden.bs.modal', () => {
       this.selectedMissingCard = null;
+    });
+
+    document.getElementById('removeCardModal').addEventListener('hidden.bs.modal', () => {
+      this.selectedOwnedCard = null;
     });
 
     document.addEventListener('pointerdown', (e) => {
@@ -161,12 +183,19 @@ const App = {
       id: cardElement.dataset.cardId,
       name: cardElement.dataset.cardName,
       rarity: cardElement.dataset.cardRarity,
-      imageUrl: cardElement.dataset.cardImage
+      imageUrl: cardElement.dataset.cardImage,
+      count: Number.parseInt(cardElement.dataset.cardCount || '0', 10) || 0
     };
 
     if (this.currentView === 'missing' && this.currentUserId) {
       this.selectedMissingCard = cardData;
       UIService.showAddCardModal(cardData, this.currentUserName);
+      return;
+    }
+
+    if (this.currentView === 'owned' && this.currentUserId) {
+      this.selectedOwnedCard = cardData;
+      UIService.showRemoveCardModal(cardData, this.currentUserName);
       return;
     }
 
@@ -176,6 +205,12 @@ const App = {
   changeAddCardQuantity(delta) {
     const currentQuantity = UIService.getAddCardQuantity();
     UIService.setAddCardQuantity(currentQuantity + delta);
+  },
+
+  changeRemoveCardQuantity(delta) {
+    const maxQuantity = Number.parseInt(UIService.elements.removeCardQuantity.max || '1', 10);
+    const currentQuantity = UIService.getRemoveCardQuantity();
+    UIService.setRemoveCardQuantity(currentQuantity + delta, maxQuantity);
   },
 
   async addSelectedMissingCardToUser() {
@@ -203,6 +238,35 @@ const App = {
     } catch (error) {
       console.error('Error adding card to user:', error);
       UIService.showError('Error adding the card to the user.');
+    }
+  },
+
+  async removeSelectedOwnedCardFromUser() {
+    if (!this.currentUserId || !this.selectedOwnedCard) {
+      return;
+    }
+
+    const quantity = UIService.getRemoveCardQuantity();
+    const ownedCount = this.selectedOwnedCard.count || 0;
+
+    if (quantity < 1 || quantity > ownedCount) {
+      UIService.showError('The quantity to remove cannot exceed the cards owned by the user.');
+      return;
+    }
+
+    try {
+      UIService.hideRemoveCardModal();
+      await ApiService.removeCardFromUser(this.currentUserId, {
+        cardId: this.selectedOwnedCard.id,
+        count: quantity
+      });
+
+      this.selectedOwnedCard = null;
+      await this.refreshUsers();
+      await this.viewUserOwnedCards();
+    } catch (error) {
+      console.error('Error removing card from user:', error);
+      UIService.showError('Error removing the card from the user.');
     }
   },
 
@@ -251,6 +315,7 @@ const App = {
     this.currentUserId = null;
     this.currentUserName = '';
     this.selectedMissingCard = null;
+    this.selectedOwnedCard = null;
     UIService.clearActiveUserButton();
     UIService.setRenderMode('all');
 
@@ -308,6 +373,7 @@ const App = {
     this.currentUserId = null;
     this.currentUserName = '';
     this.selectedMissingCard = null;
+    this.selectedOwnedCard = null;
     UIService.clearActiveUserButton();
     UIService.updatePageTitle('');
     UIService.setRenderMode('all');

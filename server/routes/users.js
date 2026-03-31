@@ -115,4 +115,50 @@ router.post('/:id/cards', async (req, res) => {
   }
 });
 
+router.post('/:id/cards/remove', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const { cardId, count } = req.body;
+    const parsedCount = Number.parseInt(count, 10);
+
+    if (!cardId || Number.isNaN(parsedCount) || parsedCount < 1) {
+      return res.status(400).json({ message: 'Invalid card data' });
+    }
+
+    const existingCard = user.cartas.find(c => c.id === cardId);
+    if (!existingCard) {
+      return res.status(404).json({ message: 'Card not owned by user' });
+    }
+
+    const ownedCount = existingCard.count || 1;
+    if (parsedCount > ownedCount) {
+      return res.status(400).json({ message: 'Cannot remove more cards than the user owns' });
+    }
+
+    if (parsedCount === ownedCount) {
+      user.cartas = user.cartas.filter(c => c.id !== cardId);
+    } else {
+      existingCard.count = ownedCount - parsedCount;
+    }
+
+    await user.save();
+
+    res.json({
+      message: 'Card removed from user',
+      user: {
+        _id: user._id,
+        nombre: user.nombre,
+        cantidadDeCartas: user.cartas.length,
+        cartas: user.cartas
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;

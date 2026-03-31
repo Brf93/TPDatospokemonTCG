@@ -27,7 +27,17 @@ const UIService = {
       addCardQuantity: document.getElementById('addCardQuantity'),
       btnAddCardDecrease: document.getElementById('btnAddCardDecrease'),
       btnAddCardIncrease: document.getElementById('btnAddCardIncrease'),
-      btnConfirmAddCard: document.getElementById('btnConfirmAddCard')
+      btnConfirmAddCard: document.getElementById('btnConfirmAddCard'),
+      removeCardModal: new bootstrap.Modal(document.getElementById('removeCardModal')),
+      removeCardTargetUser: document.getElementById('removeCardTargetUser'),
+      removeCardImage: document.getElementById('removeCardImage'),
+      removeCardName: document.getElementById('removeCardName'),
+      removeCardRarity: document.getElementById('removeCardRarity'),
+      removeCardCount: document.getElementById('removeCardCount'),
+      removeCardQuantity: document.getElementById('removeCardQuantity'),
+      btnRemoveCardDecrease: document.getElementById('btnRemoveCardDecrease'),
+      btnRemoveCardIncrease: document.getElementById('btnRemoveCardIncrease'),
+      btnConfirmRemoveCard: document.getElementById('btnConfirmRemoveCard')
     };
 
     this.cardFocusOverlay = null;
@@ -107,6 +117,7 @@ const UIService = {
     const cardId = this.escapeAttribute(card.id || card._id || '');
     const cardName = this.escapeAttribute(card.name || '');
     const cardRarity = this.escapeAttribute(rarity);
+    const cardCount = card.count !== undefined ? this.escapeAttribute(card.count) : '';
     const cardImageClass = this.renderMode === 'missing'
       ? 'card-img-top missing-card-image'
       : 'card-img-top';
@@ -125,6 +136,7 @@ const UIService = {
           data-card-id="${cardId}"
           data-card-name="${cardName}"
           data-card-rarity="${cardRarity}"
+          ${cardCount ? `data-card-count="${cardCount}"` : ''}
           data-card-image="${this.escapeAttribute(imageUrl)}">
           <div class="card-image-container">
             <img src="${this.escapeAttribute(imageUrl)}" class="${cardImageClass}" alt="${cardName}" loading="lazy" onerror="this.src='https://via.placeholder.com/250x350?text=No+Image'">
@@ -150,9 +162,6 @@ const UIService = {
     overlay.innerHTML = `
       <div class="card-focus-backdrop"></div>
       <div class="card-focus-stage" role="dialog" aria-modal="true" aria-label="${this.escapeAttribute(altText)}">
-        <button type="button" class="card-focus-close" aria-label="Close zoom">
-          <i class="bi bi-x-lg"></i>
-        </button>
         <img class="card-focus-image" src="${this.escapeAttribute(imageUrl)}" alt="${this.escapeAttribute(altText)}" loading="eager">
       </div>
     `;
@@ -187,6 +196,18 @@ const UIService = {
     this.elements.addCardModal.show();
   },
 
+  showRemoveCardModal(cardData, userName) {
+    this.selectedCard = cardData;
+    this.elements.removeCardTargetUser.textContent = userName || 'selected user';
+    this.elements.removeCardImage.src = cardData.imageUrl;
+    this.elements.removeCardImage.alt = cardData.name;
+    this.elements.removeCardName.textContent = cardData.name;
+    this.elements.removeCardRarity.textContent = `Rarity: ${cardData.rarity || 'Common'}`;
+    this.elements.removeCardCount.textContent = String(cardData.count || 1);
+    this.setRemoveCardQuantity(1, cardData.count || 1);
+    this.elements.removeCardModal.show();
+  },
+
   hideAddCardModal() {
     this.elements.addCardModal.hide();
   },
@@ -200,6 +221,27 @@ const UIService = {
 
   getAddCardQuantity() {
     return this.setAddCardQuantity(this.elements.addCardQuantity.value);
+  },
+
+  hideRemoveCardModal() {
+    this.elements.removeCardModal.hide();
+  },
+
+  setRemoveCardQuantity(quantity, maxQuantity = Infinity) {
+    const parsed = Number.parseInt(quantity, 10);
+    const maxParsed = Number.parseInt(maxQuantity, 10);
+    const upperBound = Number.isNaN(maxParsed) || maxParsed < 1 ? 1 : maxParsed;
+    const normalized = Number.isNaN(parsed) || parsed < 1 ? 1 : Math.min(parsed, upperBound);
+    this.elements.removeCardQuantity.value = String(normalized);
+    this.elements.removeCardQuantity.max = String(upperBound);
+    return normalized;
+  },
+
+  getRemoveCardQuantity() {
+    return this.setRemoveCardQuantity(
+      this.elements.removeCardQuantity.value,
+      this.elements.removeCardQuantity.max || 1
+    );
   },
 
   renderTypeFilters(types) {

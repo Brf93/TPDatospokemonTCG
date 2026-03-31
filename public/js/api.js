@@ -49,6 +49,19 @@ const ApiService = {
 
     if (!response.ok) throw new Error('Error adding card to user');
     return response.json();
+  },
+
+  async removeCardFromUser(userId, cardData) {
+    const response = await fetch(`${API_BASE}/users/${userId}/cards/remove`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(cardData)
+    });
+
+    if (!response.ok) throw new Error('Error removing card from user');
+    return response.json();
   }
 };
 
