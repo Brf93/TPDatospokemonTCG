@@ -114,3 +114,13 @@ body.card-focus-active {
     opacity: 0;
   }
 }
+
+.add-card-preview {
+  background: #fff;
+  object-fit: contain;
+  max-height: 280px;
+}
+
+.add-card-quantity-group .form-control {
+  min-width: 90px;
+}

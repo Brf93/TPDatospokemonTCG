@@ -1,12 +1,14 @@
 const App = {
   currentView: 'all',
   currentUserId: null,
+  currentUserName: '',
   currentFilters: {
     type: 'all',
     search: ''
   },
   allCards: [],
   currentViewCards: [],
+  selectedMissingCard: null,
 
   async init() {
     UIService.init();
@@ -15,7 +17,7 @@ const App = {
   },
 
   bindEvents() {
-    UIService.elements.searchInput.addEventListener('input', 
+    UIService.elements.searchInput.addEventListener('input',
       this.debounce((e) => this.handleSearch(e.target.value), 300)
     );
 
@@ -43,13 +45,7 @@ const App = {
         return;
       }
 
-      const imageUrl = cardElement.querySelector('.card-img-top')?.src;
-      const altText = cardElement.querySelector('.card-title')?.textContent || 'Card image';
-      if (!imageUrl) {
-        return;
-      }
-
-      UIService.openCardFocus(imageUrl, altText);
+      this.handleCardClick(cardElement);
     });
 
     UIService.elements.btnViewOwned.addEventListener('click', () => {
@@ -64,21 +60,36 @@ const App = {
       this.viewAllCards();
     });
 
-    document.addEventListener('click', (e) => {
+    UIService.elements.btnAddCardDecrease.addEventListener('click', () => {
+      this.changeAddCardQuantity(-1);
+    });
+
+    UIService.elements.btnAddCardIncrease.addEventListener('click', () => {
+      this.changeAddCardQuantity(1);
+    });
+
+    UIService.elements.addCardQuantity.addEventListener('input', () => {
+      UIService.setAddCardQuantity(UIService.elements.addCardQuantity.value);
+    });
+
+    UIService.elements.btnConfirmAddCard.addEventListener('click', () => {
+      this.addSelectedMissingCardToUser();
+    });
+
+    document.getElementById('addCardModal').addEventListener('hidden.bs.modal', () => {
+      this.selectedMissingCard = null;
+    });
+
+    document.addEventListener('pointerdown', (e) => {
       if (UIService.cardFocusOverlay) {
         e.preventDefault();
         e.stopPropagation();
         UIService.closeCardFocus();
-        return;
-      }
-
-      if (!e.target.closest('.user-btn') && !e.target.closest('.user-list') && !e.target.closest('.modal')) {
-        UIService.clearActiveUserButton();
       }
     }, true);
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && UIService.cardFocusOverlay) {
         e.preventDefault();
         e.stopPropagation();
         UIService.closeCardFocus();
@@ -97,12 +108,22 @@ const App = {
 
       this.allCards = cards;
       this.currentViewCards = cards;
+      UIService.setRenderMode('all');
       UIService.renderCards(cards);
       UIService.renderTypeFilters(types);
       UIService.renderUsers(users);
     } catch (error) {
       console.error('Error loading initial data:', error);
       UIService.showError('Error loading data. Check that the server is running.');
+    }
+  },
+
+  async refreshUsers() {
+    const users = await ApiService.getUsers();
+    UIService.renderUsers(users);
+
+    if (this.currentUserId) {
+      UIService.setActiveUserButton(this.currentUserId);
     }
   },
 
@@ -129,10 +150,60 @@ const App = {
     const cardCount = userBtn.querySelector('.user-count').textContent.replace(/[()]/g, '');
 
     this.currentUserId = userId;
+    this.currentUserName = userName;
     this.currentView = 'user-menu';
     UIService.setActiveUserButton(userId);
-    
     UIService.showUserModal(userId, userName, cardCount);
+  },
+
+  handleCardClick(cardElement) {
+    const cardData = {
+      id: cardElement.dataset.cardId,
+      name: cardElement.dataset.cardName,
+      rarity: cardElement.dataset.cardRarity,
+      imageUrl: cardElement.dataset.cardImage
+    };
+
+    if (this.currentView === 'missing' && this.currentUserId) {
+      this.selectedMissingCard = cardData;
+      UIService.showAddCardModal(cardData, this.currentUserName);
+      return;
+    }
+
+    UIService.openCardFocus(cardData.imageUrl, cardData.name);
+  },
+
+  changeAddCardQuantity(delta) {
+    const currentQuantity = UIService.getAddCardQuantity();
+    UIService.setAddCardQuantity(currentQuantity + delta);
+  },
+
+  async addSelectedMissingCardToUser() {
+    if (!this.currentUserId || !this.selectedMissingCard) {
+      return;
+    }
+
+    const quantity = UIService.getAddCardQuantity();
+    if (quantity < 1) {
+      return;
+    }
+
+    try {
+      UIService.hideAddCardModal();
+      await ApiService.addCardToUser(this.currentUserId, {
+        cardId: this.selectedMissingCard.id,
+        name: this.selectedMissingCard.name,
+        rarity: this.selectedMissingCard.rarity,
+        count: quantity
+      });
+
+      this.selectedMissingCard = null;
+      await this.refreshUsers();
+      await this.viewUserMissingCards();
+    } catch (error) {
+      console.error('Error adding card to user:', error);
+      UIService.showError('Error adding the card to the user.');
+    }
   },
 
   async viewUserOwnedCards() {
@@ -145,6 +216,7 @@ const App = {
     try {
       const cards = await ApiService.getUserOwnedCards(this.currentUserId);
       this.currentViewCards = cards;
+      UIService.setRenderMode('owned');
       UIService.renderCards(cards);
       UIService.updatePageTitle('');
     } catch (error) {
@@ -163,6 +235,7 @@ const App = {
     try {
       const cards = await ApiService.getUserMissingCards(this.currentUserId);
       this.currentViewCards = cards;
+      UIService.setRenderMode('missing');
       UIService.renderCards(cards);
       UIService.updatePageTitle('');
     } catch (error) {
@@ -176,8 +249,11 @@ const App = {
     UIService.showLoading();
     this.currentView = 'all';
     this.currentUserId = null;
+    this.currentUserName = '';
+    this.selectedMissingCard = null;
     UIService.clearActiveUserButton();
-    
+    UIService.setRenderMode('all');
+
     try {
       const cards = await ApiService.getCards();
       this.allCards = cards;
@@ -191,7 +267,7 @@ const App = {
   },
 
   applyFiltersAndRender() {
-    let cardsToUse = this.currentView === 'all' ? this.allCards : this.currentViewCards;
+    const cardsToUse = this.currentView === 'all' ? this.allCards : this.currentViewCards;
     let filteredCards = [...cardsToUse];
 
     if (this.currentFilters.type !== 'all') {
@@ -206,11 +282,12 @@ const App = {
     }
 
     if (this.currentFilters.search) {
-      filteredCards = filteredCards.filter(card => 
+      filteredCards = filteredCards.filter(card =>
         card.name.toLowerCase().includes(this.currentFilters.search)
       );
     }
 
+    UIService.setRenderMode(this.currentView === 'missing' ? 'missing' : this.currentView === 'owned' ? 'owned' : 'all');
     UIService.renderCards(filteredCards);
   },
 
@@ -229,8 +306,11 @@ const App = {
   async resetToCatalog() {
     this.currentView = 'all';
     this.currentUserId = null;
+    this.currentUserName = '';
+    this.selectedMissingCard = null;
     UIService.clearActiveUserButton();
     UIService.updatePageTitle('');
+    UIService.setRenderMode('all');
     UIService.renderCards(this.allCards);
   }
 };

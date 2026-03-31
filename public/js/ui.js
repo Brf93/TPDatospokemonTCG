@@ -1,5 +1,8 @@
 const UIService = {
   elements: {},
+  cardFocusOverlay: null,
+  selectedCard: null,
+  renderMode: 'all',
 
   init() {
     this.elements = {
@@ -15,10 +18,33 @@ const UIService = {
       modalCardCount: document.getElementById('modalCardCount'),
       btnViewOwned: document.getElementById('btnViewOwned'),
       btnViewMissing: document.getElementById('btnViewMissing'),
-      btnViewAllHeader: document.getElementById('btnViewAllHeader')
+      btnViewAllHeader: document.getElementById('btnViewAllHeader'),
+      addCardModal: new bootstrap.Modal(document.getElementById('addCardModal')),
+      addCardTargetUser: document.getElementById('addCardTargetUser'),
+      addCardImage: document.getElementById('addCardImage'),
+      addCardName: document.getElementById('addCardName'),
+      addCardRarity: document.getElementById('addCardRarity'),
+      addCardQuantity: document.getElementById('addCardQuantity'),
+      btnAddCardDecrease: document.getElementById('btnAddCardDecrease'),
+      btnAddCardIncrease: document.getElementById('btnAddCardIncrease'),
+      btnConfirmAddCard: document.getElementById('btnConfirmAddCard')
     };
 
     this.cardFocusOverlay = null;
+    this.selectedCard = null;
+    this.renderMode = 'all';
+  },
+
+  setRenderMode(mode) {
+    this.renderMode = mode || 'all';
+  },
+
+  escapeAttribute(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   },
 
   showLoading() {
@@ -77,7 +103,14 @@ const UIService = {
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
-    
+
+    const cardId = this.escapeAttribute(card.id || card._id || '');
+    const cardName = this.escapeAttribute(card.name || '');
+    const cardRarity = this.escapeAttribute(rarity);
+    const cardImageClass = this.renderMode === 'missing'
+      ? 'card-img-top missing-card-image'
+      : 'card-img-top';
+
     let statsHTML = '';
     if (card.count !== undefined) {
       statsHTML = `<p class="mb-1">Count: <span class="stat-count fw-bold text-warning">${card.count}</span></p>`;
@@ -88,12 +121,16 @@ const UIService = {
 
     return `
       <div class="col-6 col-md-4 col-lg-3 col-xl-2">
-        <div class="card pokemon-card h-100" role="button" tabindex="0" onclick="UIService.openCardFocus(this.querySelector('.card-img-top').src, this.querySelector('.card-title').textContent)">
+        <div class="card pokemon-card h-100" role="button" tabindex="0"
+          data-card-id="${cardId}"
+          data-card-name="${cardName}"
+          data-card-rarity="${cardRarity}"
+          data-card-image="${this.escapeAttribute(imageUrl)}">
           <div class="card-image-container">
-            <img src="${imageUrl}" class="card-img-top" alt="${card.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/250x350?text=No+Image'">
+            <img src="${this.escapeAttribute(imageUrl)}" class="${cardImageClass}" alt="${cardName}" loading="lazy" onerror="this.src='https://via.placeholder.com/250x350?text=No+Image'">
           </div>
           <div class="card-body">
-            <h5 class="card-title" title="${card.name}">${card.name}</h5>
+            <h5 class="card-title" title="${cardName}">${cardName}</h5>
             <div class="card-stats">
               ${statsHTML}
               <p class="mb-1">Rarity: ${rarity}</p>
@@ -112,16 +149,13 @@ const UIService = {
     overlay.className = 'card-focus-overlay';
     overlay.innerHTML = `
       <div class="card-focus-backdrop"></div>
-      <div class="card-focus-stage" role="dialog" aria-modal="true" aria-label="${altText}">
-        <img class="card-focus-image" src="${imageUrl}" alt="${altText}" loading="eager">
+      <div class="card-focus-stage" role="dialog" aria-modal="true" aria-label="${this.escapeAttribute(altText)}">
+        <button type="button" class="card-focus-close" aria-label="Close zoom">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <img class="card-focus-image" src="${this.escapeAttribute(imageUrl)}" alt="${this.escapeAttribute(altText)}" loading="eager">
       </div>
     `;
-
-    overlay.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.closeCardFocus();
-    });
 
     document.body.appendChild(overlay);
     document.body.classList.add('card-focus-active');
@@ -142,6 +176,32 @@ const UIService = {
     document.body.classList.remove('card-focus-active');
   },
 
+  showAddCardModal(cardData, userName) {
+    this.selectedCard = cardData;
+    this.elements.addCardTargetUser.textContent = userName || 'selected user';
+    this.elements.addCardImage.src = cardData.imageUrl;
+    this.elements.addCardImage.alt = cardData.name;
+    this.elements.addCardName.textContent = cardData.name;
+    this.elements.addCardRarity.textContent = `Rarity: ${cardData.rarity || 'Common'}`;
+    this.setAddCardQuantity(1);
+    this.elements.addCardModal.show();
+  },
+
+  hideAddCardModal() {
+    this.elements.addCardModal.hide();
+  },
+
+  setAddCardQuantity(quantity) {
+    const parsed = Number.parseInt(quantity, 10);
+    const normalized = Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    this.elements.addCardQuantity.value = String(normalized);
+    return normalized;
+  },
+
+  getAddCardQuantity() {
+    return this.setAddCardQuantity(this.elements.addCardQuantity.value);
+  },
+
   renderTypeFilters(types) {
     let html = '<li><a class="dropdown-item active" href="#" data-type="all">All</a></li>';
 
@@ -150,7 +210,7 @@ const UIService = {
     sortedTypes.forEach(type => {
       html += `<li><a class="dropdown-item" href="#" data-type="${type}">${type}</a></li>`;
     });
- 
+
     html += '<li><a class="dropdown-item" href="#" data-type="no-type">No Type</a></li>';
 
     this.elements.typeFilterMenu.innerHTML = html;

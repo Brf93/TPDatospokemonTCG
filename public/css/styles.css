@@ -224,6 +224,10 @@ body.pokemon-dark {
   max-height: none;
 }
 
+.pokemon-card .card-img-top.missing-card-image {
+  filter: grayscale(100%) opacity(0.62);
+}
+
 .pokemon-card .card-body {
   padding: 0.7rem 0.8rem 0.8rem;
   text-align: left;

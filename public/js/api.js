@@ -36,6 +36,19 @@ const ApiService = {
     const response = await fetch(`${API_BASE}/users/${userId}/missing`);
     if (!response.ok) throw new Error('Error loading missing cards');
     return response.json();
+  },
+
+  async addCardToUser(userId, cardData) {
+    const response = await fetch(`${API_BASE}/users/${userId}/cards`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(cardData)
+    });
+
+    if (!response.ok) throw new Error('Error adding card to user');
+    return response.json();
   }
 };
 
