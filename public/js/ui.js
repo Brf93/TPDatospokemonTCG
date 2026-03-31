@@ -113,9 +113,6 @@ const UIService = {
     overlay.innerHTML = `
       <div class="card-focus-backdrop"></div>
       <div class="card-focus-stage" role="dialog" aria-modal="true" aria-label="${altText}">
-        <button type="button" class="card-focus-close" aria-label="Close zoom">
-          <i class="bi bi-x-lg"></i>
-        </button>
         <img class="card-focus-image" src="${imageUrl}" alt="${altText}" loading="eager">
       </div>
     `;
