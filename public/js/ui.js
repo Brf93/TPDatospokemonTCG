@@ -45,6 +45,10 @@ const UIService = {
       removeCardName: document.getElementById('removeCardName'),
       removeCardRarity: document.getElementById('removeCardRarity'),
       removeCardCount: document.getElementById('removeCardCount'),
+      addMoreCardQuantity: document.getElementById('addMoreCardQuantity'),
+      btnAddMoreCardDecrease: document.getElementById('btnAddMoreCardDecrease'),
+      btnAddMoreCardIncrease: document.getElementById('btnAddMoreCardIncrease'),
+      btnConfirmAddMoreCard: document.getElementById('btnConfirmAddMoreCard'),
       removeCardQuantity: document.getElementById('removeCardQuantity'),
       btnRemoveCardDecrease: document.getElementById('btnRemoveCardDecrease'),
       btnRemoveCardIncrease: document.getElementById('btnRemoveCardIncrease'),
@@ -313,6 +317,7 @@ const UIService = {
     this.elements.removeCardName.textContent = cardData.name;
     this.elements.removeCardRarity.textContent = `Rarity: ${cardData.rarity || 'Common'}`;
     this.elements.removeCardCount.textContent = String(cardData.count || 1);
+    this.setAddMoreCardQuantity(1);
     this.setRemoveCardQuantity(1, cardData.count || 1);
     this.elements.removeCardModal.show();
   },
@@ -351,6 +356,17 @@ const UIService = {
       this.elements.removeCardQuantity.value,
       this.elements.removeCardQuantity.max || 1
     );
+  },
+
+  setAddMoreCardQuantity(quantity) {
+    const parsed = Number.parseInt(quantity, 10);
+    const normalized = Number.isNaN(parsed) || parsed < 1 ? 1 : parsed;
+    this.elements.addMoreCardQuantity.value = String(normalized);
+    return normalized;
+  },
+
+  getAddMoreCardQuantity() {
+    return this.setAddMoreCardQuantity(this.elements.addMoreCardQuantity.value);
   },
 
   renderTypeFilters(types) {

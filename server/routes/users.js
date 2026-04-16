@@ -9,7 +9,7 @@ router.get('/', async (req, res) => {
     const formattedUsers = users.map(user => ({
       _id: user._id,
       nombre: user.nombre,
-      cantidadDeCartas: user.cartas ? user.cartas.length : 0
+      cantidadDeCartas: user.cartas ? user.cartas.reduce((sum, carta) => sum + (carta.count || 1), 0) : 0
     }));
     res.json(formattedUsers);
   } catch (error) {
@@ -161,7 +161,7 @@ router.post('/:id/cards', async (req, res) => {
       user: {
         _id: user._id,
         nombre: user.nombre,
-        cantidadDeCartas: user.cartas.length,
+        cantidadDeCartas: user.cantidadDeCartas,
         cartas: user.cartas
       }
     });
@@ -207,7 +207,7 @@ router.post('/:id/cards/remove', async (req, res) => {
       user: {
         _id: user._id,
         nombre: user.nombre,
-        cantidadDeCartas: user.cartas.length,
+        cantidadDeCartas: user.cantidadDeCartas,
         cartas: user.cartas
       }
     });

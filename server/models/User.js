@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 userSchema.pre('save', function(next) {
-  this.cantidadDeCartas = this.cartas ? this.cartas.length : 0;
+  this.cantidadDeCartas = this.cartas ? this.cartas.reduce((sum, carta) => sum + (carta.count || 1), 0) : 0;
   next();
 });
 

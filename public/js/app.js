@@ -114,6 +114,29 @@ const App = {
       this.changeRemoveCardQuantity(1);
     });
 
+    UIService.elements.btnAddMoreCardDecrease.addEventListener('click', () => {
+      this.changeAddMoreCardQuantity(-1);
+    });
+
+    UIService.elements.btnAddMoreCardIncrease.addEventListener('click', () => {
+      this.changeAddMoreCardQuantity(1);
+    });
+
+    UIService.elements.addMoreCardQuantity.addEventListener('input', () => {
+      UIService.setAddMoreCardQuantity(UIService.elements.addMoreCardQuantity.value);
+    });
+
+    UIService.elements.btnConfirmAddMoreCard.addEventListener('click', () => {
+      UIService.showConfirmationModal({
+        title: 'Confirm add more cards',
+        message: 'Do you want to add more copies of this card to the selected user?',
+        confirmText: 'Confirm',
+        confirmClass: 'btn-warning',
+        cancelMessage: 'Add cards cancelled.',
+        onConfirm: () => this.addMoreCardsToUser()
+      });
+    });
+
     UIService.elements.removeCardQuantity.addEventListener('input', () => {
       const maxQuantity = Number.parseInt(UIService.elements.removeCardQuantity.max || '1', 10);
       UIService.setRemoveCardQuantity(UIService.elements.removeCardQuantity.value, maxQuantity);
@@ -344,6 +367,11 @@ const App = {
     UIService.setRemoveCardQuantity(currentQuantity + delta, maxQuantity);
   },
 
+  changeAddMoreCardQuantity(delta) {
+    const currentQuantity = UIService.getAddMoreCardQuantity();
+    UIService.setAddMoreCardQuantity(currentQuantity + delta);
+  },
+
   async addSelectedMissingCardToUser() {
     if (!this.currentUserId || !this.selectedMissingCard) {
       return;
@@ -506,6 +534,35 @@ const App = {
     } catch (error) {
       console.error('Error removing card from user:', error);
       UIService.showError('Error removing the card from the user.');
+    }
+  },
+
+  async addMoreCardsToUser() {
+    if (!this.currentUserId || !this.selectedOwnedCard) {
+      return;
+    }
+
+    const quantity = UIService.getAddMoreCardQuantity();
+    if (quantity < 1) {
+      return;
+    }
+
+    try {
+      UIService.hideRemoveCardModal();
+      await ApiService.addCardToUser(this.currentUserId, {
+        cardId: this.selectedOwnedCard.id,
+        name: this.selectedOwnedCard.name,
+        rarity: this.selectedOwnedCard.rarity,
+        count: quantity
+      });
+
+      this.selectedOwnedCard = null;
+      await this.refreshUsers();
+      await this.viewUserOwnedCards();
+      UIService.showFeedback('Cards added successfully.', 'success');
+    } catch (error) {
+      console.error('Error adding cards to user:', error);
+      UIService.showError('Error adding cards to the user.');
     }
   },
 
