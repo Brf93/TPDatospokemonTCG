@@ -6,7 +6,7 @@ const User = require('../models/User');
 router.get('/', async (req, res) => {
   try {
     const { type, search } = req.query;
-    let query = { isDeleted: false };
+    let query = { isDeleted: { $ne: true } };
 
     if (type && type !== 'all') {
       query.types = type;
@@ -59,7 +59,7 @@ router.post('/', async (req, res) => {
 
 router.get('/types/list', async (req, res) => {
   try {
-    const types = await Card.distinct('types', { isDeleted: false });
+    const types = await Card.distinct('types', { isDeleted: { $ne: true } });
     res.json(types.sort());
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -68,7 +68,7 @@ router.get('/types/list', async (req, res) => {
 
 router.get('/:id', async (req, res) => {
   try {
-    const card = await Card.findOne({ id: req.params.id, isDeleted: false });
+    const card = await Card.findOne({ id: req.params.id, isDeleted: { $ne: true } });
     if (!card) {
       return res.status(404).json({ message: 'Card not found' });
     }
