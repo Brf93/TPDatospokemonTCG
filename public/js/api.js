@@ -14,6 +14,36 @@ const ApiService = {
     return response.json();
   },
 
+  async createCard(cardData) {
+    const response = await fetch(`${API_BASE}/cards`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(cardData)
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.message || 'Error creating card');
+    }
+
+    return response.json();
+  },
+
+  async deleteCard(cardId) {
+    const response = await fetch(`${API_BASE}/cards/${encodeURIComponent(cardId)}`, {
+      method: 'DELETE'
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({}));
+      throw new Error(errorBody.message || 'Error deleting card');
+    }
+
+    return response.json();
+  },
+
   async getUsers() {
     const response = await fetch(`${API_BASE}/users`);
     if (!response.ok) throw new Error('Error loading users');

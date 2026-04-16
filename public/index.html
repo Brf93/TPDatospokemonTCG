@@ -22,7 +22,12 @@
         <div class="col">
           <div class="row g-0 justify-content-end align-items-center flex-nowrap">
             <div class="col-auto pe-0">
-              <div class="input-group" style="width: 17rem; margin-right: 2px;">
+              <button class="btn btn-outline-warning manage-cards-btn" id="btnManageCards" type="button">
+                <i class="bi bi-tools"></i> Administrar cartas
+              </button>
+            </div>
+            <div class="col-auto pe-0">
+              <div class="input-group" style="width: 17rem;">
                 <span class="input-group-text bg-dark border-warning">
                   <i class="bi bi-search text-warning"></i>
                 </span>
@@ -243,6 +248,152 @@
           <button type="button" class="btn btn-danger" id="btnConfirmDeleteUsers">
             <i class="bi bi-trash3-fill"></i> Confirm
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="manageCardsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content bg-dark border-warning">
+        <div class="modal-header border-warning">
+          <h5 class="modal-title text-warning">
+            <i class="bi bi-tools"></i> Administrar cartas
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="manage-cards-section">
+            <h6 class="text-warning mb-3">Alta de carta</h6>
+            <form id="manageCardsCreateForm" autocomplete="off">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardId">Card ID</label>
+                  <input type="text" id="createCardId" class="form-control bg-dark text-light border-warning" placeholder="base1-1">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardName">Name</label>
+                  <input type="text" id="createCardName" class="form-control bg-dark text-light border-warning" placeholder="Alakazam">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardTypes">Types (comma)</label>
+                  <input type="text" id="createCardTypes" class="form-control bg-dark text-light border-warning" placeholder="Psychic">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardHp">HP</label>
+                  <input type="text" id="createCardHp" class="form-control bg-dark text-light border-warning" placeholder="80">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardRarity">Rarity</label>
+                  <input type="text" id="createCardRarity" class="form-control bg-dark text-light border-warning" placeholder="Rare">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardSupertype">Supertype</label>
+                  <input type="text" id="createCardSupertype" class="form-control bg-dark text-light border-warning" placeholder="Pokémon">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardSubtypes">Subtypes (comma)</label>
+                  <input type="text" id="createCardSubtypes" class="form-control bg-dark text-light border-warning" placeholder="Stage 2">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardNumber">Number</label>
+                  <input type="text" id="createCardNumber" class="form-control bg-dark text-light border-warning" placeholder="1">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardArtist">Artist</label>
+                  <input type="text" id="createCardArtist" class="form-control bg-dark text-light border-warning" placeholder="Ken Sugimori">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardLevel">Level</label>
+                  <input type="text" id="createCardLevel" class="form-control bg-dark text-light border-warning" placeholder="42">
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label text-warning" for="createCardFlavorText">Flavor text</label>
+                  <textarea id="createCardFlavorText" class="form-control bg-dark text-light border-warning" rows="2" placeholder="Describe the card..."></textarea>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardEvolvesFrom">Evolves from</label>
+                  <input type="text" id="createCardEvolvesFrom" class="form-control bg-dark text-light border-warning" placeholder="Abra">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardEvolvesTo">Evolves to (comma)</label>
+                  <input type="text" id="createCardEvolvesTo" class="form-control bg-dark text-light border-warning" placeholder="Kadabra">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardImagesSmall">Image small</label>
+                  <input type="text" id="createCardImagesSmall" class="form-control bg-dark text-light border-warning" placeholder="https://...">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardImagesLarge">Image large</label>
+                  <input type="text" id="createCardImagesLarge" class="form-control bg-dark text-light border-warning" placeholder="https://...">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardRetreatCost">Retreat cost (comma)</label>
+                  <input type="text" id="createCardRetreatCost" class="form-control bg-dark text-light border-warning" placeholder="Colorless, Colorless">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardConvertedRetreatCost">Converted retreat cost</label>
+                  <input type="number" id="createCardConvertedRetreatCost" class="form-control bg-dark text-light border-warning" placeholder="2" min="0">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardNationalPokedexNumbers">Pokedex numbers (comma)</label>
+                  <input type="text" id="createCardNationalPokedexNumbers" class="form-control bg-dark text-light border-warning" placeholder="65">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardLegalitiesExpanded">Legality expanded</label>
+                  <input type="text" id="createCardLegalitiesExpanded" class="form-control bg-dark text-light border-warning" placeholder="Legal">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardLegalitiesStandard">Legality standard</label>
+                  <input type="text" id="createCardLegalitiesStandard" class="form-control bg-dark text-light border-warning" placeholder="Legal">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label text-warning" for="createCardLegalitiesUnlimited">Legality unlimited</label>
+                  <input type="text" id="createCardLegalitiesUnlimited" class="form-control bg-dark text-light border-warning" placeholder="Legal">
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-warning" for="createCardRules">Rules (one per line)</label>
+                  <textarea id="createCardRules" class="form-control bg-dark text-light border-warning" rows="2" placeholder="Rule line 1"></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-warning" for="createCardAttacks">Attacks (JSON array)</label>
+                  <textarea id="createCardAttacks" class="form-control bg-dark text-light border-warning" rows="3" placeholder='[{"name":"Confuse Ray","damage":"30","text":"Flip a coin...","convertedEnergyCost":3,"cost":["Psychic","Psychic","Colorless"]}]'></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-warning" for="createCardWeaknesses">Weaknesses (JSON array)</label>
+                  <textarea id="createCardWeaknesses" class="form-control bg-dark text-light border-warning" rows="2" placeholder='[{"type":"Psychic","value":"+20"}]'></textarea>
+                </div>
+                <div class="col-12">
+                  <label class="form-label text-warning" for="createCardResistances">Resistances (JSON array)</label>
+                  <textarea id="createCardResistances" class="form-control bg-dark text-light border-warning" rows="2" placeholder='[{"type":"Fighting","value":"-20"}]'></textarea>
+                </div>
+              </div>
+              <div class="d-flex justify-content-end mt-3">
+                <button type="button" class="btn btn-warning" id="btnCreateLibraryCard">
+                  <i class="bi bi-plus-circle"></i> Crear carta
+                </button>
+              </div>
+            </form>
+          </div>
+          <hr class="border-secondary my-4">
+          <div class="manage-cards-section">
+            <h6 class="text-danger mb-3">Baja de carta</h6>
+            <div class="row g-3 align-items-end">
+              <div class="col-md-6">
+                <label class="form-label text-danger" for="deleteLibraryCardId">Card ID</label>
+                <input type="text" id="deleteLibraryCardId" class="form-control bg-dark text-light border-danger" placeholder="base1-1">
+              </div>
+              <div class="col-md-6">
+                <button type="button" class="btn btn-danger w-100" id="btnDeleteLibraryCard">
+                  <i class="bi bi-trash"></i> Eliminar carta
+                </button>
+              </div>
+            </div>
+            <p class="text-muted mt-2 mb-0">La carta se marca como eliminada y se remueve del inventario de todos los usuarios.</p>
+          </div>
+        </div>
+        <div class="modal-footer border-warning">
+          <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cerrar</button>
         </div>
       </div>
     </div>

@@ -67,6 +67,10 @@ const App = {
       UIService.showCreateUserModal();
     });
 
+    UIService.elements.btnManageCards.addEventListener('click', () => {
+      UIService.showManageCardsModal();
+    });
+
     UIService.elements.btnDeleteUsers.addEventListener('click', () => {
       UIService.showDeleteUsersModal(this.currentUsers);
     });
@@ -155,6 +159,34 @@ const App = {
       });
     });
 
+    UIService.elements.btnCreateLibraryCard.addEventListener('click', () => {
+      UIService.showConfirmationModal({
+        title: 'Confirm create card',
+        message: 'Do you want to create this card in the library?',
+        confirmText: 'Create',
+        confirmClass: 'btn-warning',
+        cancelMessage: 'Card creation cancelled.',
+        onConfirm: () => this.createLibraryCard()
+      });
+    });
+
+    UIService.elements.btnDeleteLibraryCard.addEventListener('click', () => {
+      const cardId = UIService.getDeleteLibraryCardId();
+      if (!cardId) {
+        UIService.showError('Card ID is required to delete.');
+        return;
+      }
+
+      UIService.showConfirmationModal({
+        title: 'Confirm delete card',
+        message: `Do you want to delete the card "${cardId}" from the library?`,
+        confirmText: 'Delete',
+        confirmClass: 'btn-danger',
+        cancelMessage: 'Card deletion cancelled.',
+        onConfirm: () => this.deleteLibraryCard(cardId)
+      });
+    });
+
     document.getElementById('addCardModal').addEventListener('hidden.bs.modal', () => {
       this.selectedMissingCard = null;
     });
@@ -169,6 +201,10 @@ const App = {
 
     document.getElementById('deleteUserModal').addEventListener('hidden.bs.modal', () => {
       UIService.elements.deleteUserList.innerHTML = '';
+    });
+
+    document.getElementById('manageCardsModal').addEventListener('hidden.bs.modal', () => {
+      UIService.resetManageCardsForm();
     });
 
     document.getElementById('confirmationModal').addEventListener('hidden.bs.modal', () => {
@@ -382,6 +418,41 @@ const App = {
     }
   },
 
+  async createLibraryCard() {
+    const raw = UIService.getCreateCardRawData();
+    const cardId = this.normalizeText(raw.id);
+    const name = this.normalizeText(raw.name);
+
+    if (!cardId || !name) {
+      UIService.showError('Card ID and name are required.');
+      return;
+    }
+
+    try {
+      const payload = this.buildCardPayload(raw);
+      await ApiService.createCard(payload);
+      await this.refreshCardsAndTypes();
+      UIService.resetManageCardsForm();
+      UIService.showFeedback('Card created successfully.', 'success');
+    } catch (error) {
+      console.error('Error creating card:', error);
+      UIService.showError(error.message || 'Error creating card.');
+    }
+  },
+
+  async deleteLibraryCard(cardId) {
+    try {
+      await ApiService.deleteCard(cardId);
+      await this.refreshUsers();
+      await this.refreshCardsAndTypes();
+      UIService.resetManageCardsForm();
+      UIService.showFeedback('Card deleted successfully.', 'success');
+    } catch (error) {
+      console.error('Error deleting card:', error);
+      UIService.showError(error.message || 'Error deleting card.');
+    }
+  },
+
   toggleUserSort() {
     this.currentUserSort = this.currentUserSort === 'name' ? 'cards' : 'name';
     this.renderUsersList();
@@ -499,6 +570,35 @@ const App = {
     }
   },
 
+  async refreshCardsAndTypes() {
+    try {
+      const [cards, types] = await Promise.all([
+        ApiService.getCards(),
+        ApiService.getCardTypes()
+      ]);
+
+      this.allCards = cards;
+      UIService.renderTypeFilters(types);
+
+      if (this.currentView === 'owned') {
+        await this.viewUserOwnedCards();
+        return;
+      }
+
+      if (this.currentView === 'missing') {
+        await this.viewUserMissingCards();
+        return;
+      }
+
+      this.currentViewCards = cards;
+      UIService.setRenderMode('all');
+      this.applyFiltersAndRender();
+    } catch (error) {
+      console.error('Error refreshing cards:', error);
+      UIService.showError('Error refreshing cards.');
+    }
+  },
+
   applyFiltersAndRender() {
     const cardsToUse = this.currentView === 'all' ? this.allCards : this.currentViewCards;
     let filteredCards = [...cardsToUse];
@@ -534,6 +634,140 @@ const App = {
       clearTimeout(timeout);
       timeout = setTimeout(later, wait);
     };
+  },
+
+  normalizeText(value) {
+    const normalized = String(value || '').trim();
+    return normalized.length > 0 ? normalized : '';
+  },
+
+  parseCommaList(value) {
+    return String(value || '')
+      .split(',')
+      .map(item => item.trim())
+      .filter(Boolean);
+  },
+
+  parseNumberList(value) {
+    return this.parseCommaList(value)
+      .map(item => Number.parseInt(item, 10))
+      .filter(item => !Number.isNaN(item));
+  },
+
+  parseJsonArray(value, label) {
+    const raw = String(value || '').trim();
+    if (!raw) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        throw new Error(`${label} must be a JSON array`);
+      }
+      return parsed;
+    } catch (error) {
+      throw new Error(`Invalid JSON for ${label}.`);
+    }
+  },
+
+  buildCardPayload(raw) {
+    const payload = {
+      id: this.normalizeText(raw.id),
+      name: this.normalizeText(raw.name)
+    };
+
+    const types = this.parseCommaList(raw.types);
+    if (types.length > 0) {
+      payload.types = types;
+    }
+
+    const subtypes = this.parseCommaList(raw.subtypes);
+    if (subtypes.length > 0) {
+      payload.subtypes = subtypes;
+    }
+
+    const evolvesTo = this.parseCommaList(raw.evolvesTo);
+    if (evolvesTo.length > 0) {
+      payload.evolvesTo = evolvesTo;
+    }
+
+    const retreatCost = this.parseCommaList(raw.retreatCost);
+    if (retreatCost.length > 0) {
+      payload.retreatCost = retreatCost;
+    }
+
+    const pokedexNumbers = this.parseNumberList(raw.nationalPokedexNumbers);
+    if (pokedexNumbers.length > 0) {
+      payload.nationalPokedexNumbers = pokedexNumbers;
+    }
+
+    const convertedRetreatCost = Number.parseInt(raw.convertedRetreatCost, 10);
+    if (!Number.isNaN(convertedRetreatCost)) {
+      payload.convertedRetreatCost = convertedRetreatCost;
+    }
+
+    const rules = String(raw.rules || '')
+      .split('\n')
+      .map(rule => rule.trim())
+      .filter(Boolean);
+    if (rules.length > 0) {
+      payload.rules = rules;
+    }
+
+    const attacks = this.parseJsonArray(raw.attacks, 'attacks');
+    if (attacks.length > 0) {
+      payload.attacks = attacks;
+    }
+
+    const weaknesses = this.parseJsonArray(raw.weaknesses, 'weaknesses');
+    if (weaknesses.length > 0) {
+      payload.weaknesses = weaknesses;
+    }
+
+    const resistances = this.parseJsonArray(raw.resistances, 'resistances');
+    if (resistances.length > 0) {
+      payload.resistances = resistances;
+    }
+
+    const imagesSmall = this.normalizeText(raw.imagesSmall);
+    const imagesLarge = this.normalizeText(raw.imagesLarge);
+    if (imagesSmall || imagesLarge) {
+      payload.images = {
+        small: imagesSmall,
+        large: imagesLarge
+      };
+    }
+
+    const legalitiesExpanded = this.normalizeText(raw.legalitiesExpanded);
+    const legalitiesStandard = this.normalizeText(raw.legalitiesStandard);
+    const legalitiesUnlimited = this.normalizeText(raw.legalitiesUnlimited);
+    if (legalitiesExpanded || legalitiesStandard || legalitiesUnlimited) {
+      payload.legalities = {
+        expanded: legalitiesExpanded,
+        standard: legalitiesStandard,
+        unlimited: legalitiesUnlimited
+      };
+    }
+
+    const optionalFields = {
+      hp: this.normalizeText(raw.hp),
+      rarity: this.normalizeText(raw.rarity),
+      supertype: this.normalizeText(raw.supertype),
+      number: this.normalizeText(raw.number),
+      artist: this.normalizeText(raw.artist),
+      level: this.normalizeText(raw.level),
+      flavorText: this.normalizeText(raw.flavorText),
+      evolvesFrom: this.normalizeText(raw.evolvesFrom)
+    };
+
+    Object.entries(optionalFields).forEach(([key, value]) => {
+      if (value) {
+        payload[key] = value;
+      }
+    });
+
+    return payload;
   },
 
   async resetToCatalog() {

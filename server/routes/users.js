@@ -92,7 +92,7 @@ router.get('/:id/owned', async (req, res) => {
     }
     
     const ownedCardIds = user.cartas.map(c => c.id);
-    const cards = await Card.find({ id: { $in: ownedCardIds } });
+    const cards = await Card.find({ id: { $in: ownedCardIds }, isDeleted: false });
     
     const cardsWithCount = cards.map(card => {
       const userCard = user.cartas.find(c => c.id === card.id);
@@ -113,7 +113,7 @@ router.get('/:id/missing', async (req, res) => {
     }
 
     const ownedCardIds = user.cartas.map(c => c.id);
-    const missingCards = await Card.find({ id: { $nin: ownedCardIds } });
+    const missingCards = await Card.find({ id: { $nin: ownedCardIds }, isDeleted: false });
     
     res.json(missingCards);
   } catch (error) {
@@ -135,7 +135,7 @@ router.post('/:id/cards', async (req, res) => {
       return res.status(400).json({ message: 'Invalid card data' });
     }
 
-    const card = await Card.findOne({ id: cardId });
+    const card = await Card.findOne({ id: cardId, isDeleted: false });
     if (!card) {
       return res.status(404).json({ message: 'Card not found' });
     }

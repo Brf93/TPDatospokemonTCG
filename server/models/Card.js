@@ -19,6 +19,7 @@ const cardSchema = new mongoose.Schema({
     large: { type: String, default: '' },
     small: { type: String, default: '' }
   },
+  isDeleted: { type: Boolean, default: false },
   legalities: {
     expanded: String,
     standard: String,

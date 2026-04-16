@@ -39,6 +39,10 @@ body.pokemon-dark {
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
 }
 
+.manage-cards-btn {
+  margin-right: 10px;
+}
+
 .sidebar-panel {
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border-color);

@@ -29,6 +29,7 @@ const UIService = {
       btnAddUser: document.getElementById('btnAddUser'),
       btnDeleteUsers: document.getElementById('btnDeleteUsers'),
       btnSortUsers: document.getElementById('btnSortUsers'),
+      btnManageCards: document.getElementById('btnManageCards'),
       addCardModal: new bootstrap.Modal(document.getElementById('addCardModal')),
       addCardTargetUser: document.getElementById('addCardTargetUser'),
       addCardImage: document.getElementById('addCardImage'),
@@ -54,6 +55,36 @@ const UIService = {
       deleteUserModal: new bootstrap.Modal(document.getElementById('deleteUserModal')),
       deleteUserList: document.getElementById('deleteUserList'),
       btnConfirmDeleteUsers: document.getElementById('btnConfirmDeleteUsers'),
+      manageCardsModal: new bootstrap.Modal(document.getElementById('manageCardsModal')),
+      manageCardsCreateForm: document.getElementById('manageCardsCreateForm'),
+      createCardId: document.getElementById('createCardId'),
+      createCardName: document.getElementById('createCardName'),
+      createCardTypes: document.getElementById('createCardTypes'),
+      createCardHp: document.getElementById('createCardHp'),
+      createCardRarity: document.getElementById('createCardRarity'),
+      createCardSupertype: document.getElementById('createCardSupertype'),
+      createCardSubtypes: document.getElementById('createCardSubtypes'),
+      createCardNumber: document.getElementById('createCardNumber'),
+      createCardArtist: document.getElementById('createCardArtist'),
+      createCardLevel: document.getElementById('createCardLevel'),
+      createCardFlavorText: document.getElementById('createCardFlavorText'),
+      createCardEvolvesFrom: document.getElementById('createCardEvolvesFrom'),
+      createCardEvolvesTo: document.getElementById('createCardEvolvesTo'),
+      createCardImagesSmall: document.getElementById('createCardImagesSmall'),
+      createCardImagesLarge: document.getElementById('createCardImagesLarge'),
+      createCardRetreatCost: document.getElementById('createCardRetreatCost'),
+      createCardConvertedRetreatCost: document.getElementById('createCardConvertedRetreatCost'),
+      createCardNationalPokedexNumbers: document.getElementById('createCardNationalPokedexNumbers'),
+      createCardLegalitiesExpanded: document.getElementById('createCardLegalitiesExpanded'),
+      createCardLegalitiesStandard: document.getElementById('createCardLegalitiesStandard'),
+      createCardLegalitiesUnlimited: document.getElementById('createCardLegalitiesUnlimited'),
+      createCardRules: document.getElementById('createCardRules'),
+      createCardAttacks: document.getElementById('createCardAttacks'),
+      createCardWeaknesses: document.getElementById('createCardWeaknesses'),
+      createCardResistances: document.getElementById('createCardResistances'),
+      btnCreateLibraryCard: document.getElementById('btnCreateLibraryCard'),
+      deleteLibraryCardId: document.getElementById('deleteLibraryCardId'),
+      btnDeleteLibraryCard: document.getElementById('btnDeleteLibraryCard'),
       confirmationModal: new bootstrap.Modal(document.getElementById('confirmationModal')),
       confirmationModalTitle: document.getElementById('confirmationModalTitle'),
       confirmationModalMessage: document.getElementById('confirmationModalMessage'),
@@ -368,6 +399,15 @@ const UIService = {
     });
   },
 
+  showManageCardsModal() {
+    this.resetManageCardsForm();
+    this.elements.manageCardsModal.show();
+  },
+
+  hideManageCardsModal() {
+    this.elements.manageCardsModal.hide();
+  },
+
   hideCreateUserModal() {
     this.elements.createUserModal.hide();
   },
@@ -388,6 +428,49 @@ const UIService = {
 
   hideDeleteUsersModal() {
     this.elements.deleteUserModal.hide();
+  },
+
+  resetManageCardsForm() {
+    if (this.elements.manageCardsCreateForm) {
+      this.elements.manageCardsCreateForm.reset();
+    }
+    if (this.elements.deleteLibraryCardId) {
+      this.elements.deleteLibraryCardId.value = '';
+    }
+  },
+
+  getCreateCardRawData() {
+    return {
+      id: this.elements.createCardId.value,
+      name: this.elements.createCardName.value,
+      types: this.elements.createCardTypes.value,
+      hp: this.elements.createCardHp.value,
+      rarity: this.elements.createCardRarity.value,
+      supertype: this.elements.createCardSupertype.value,
+      subtypes: this.elements.createCardSubtypes.value,
+      number: this.elements.createCardNumber.value,
+      artist: this.elements.createCardArtist.value,
+      level: this.elements.createCardLevel.value,
+      flavorText: this.elements.createCardFlavorText.value,
+      evolvesFrom: this.elements.createCardEvolvesFrom.value,
+      evolvesTo: this.elements.createCardEvolvesTo.value,
+      imagesSmall: this.elements.createCardImagesSmall.value,
+      imagesLarge: this.elements.createCardImagesLarge.value,
+      retreatCost: this.elements.createCardRetreatCost.value,
+      convertedRetreatCost: this.elements.createCardConvertedRetreatCost.value,
+      nationalPokedexNumbers: this.elements.createCardNationalPokedexNumbers.value,
+      legalitiesExpanded: this.elements.createCardLegalitiesExpanded.value,
+      legalitiesStandard: this.elements.createCardLegalitiesStandard.value,
+      legalitiesUnlimited: this.elements.createCardLegalitiesUnlimited.value,
+      rules: this.elements.createCardRules.value,
+      attacks: this.elements.createCardAttacks.value,
+      weaknesses: this.elements.createCardWeaknesses.value,
+      resistances: this.elements.createCardResistances.value
+    };
+  },
+
+  getDeleteLibraryCardId() {
+    return String(this.elements.deleteLibraryCardId.value || '').trim();
   },
 
   showConfirmationModal({ title, message, confirmText = 'Confirm', confirmClass = 'btn-warning', onConfirm, cancelMessage = '' }) {
